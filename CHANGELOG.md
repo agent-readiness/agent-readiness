@@ -4,6 +4,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.5.0] - 2027-01-02
+
 ### Changed
 
 - **New look for the HTML report.** The score and the failures to fix come first, and one meter shows every scanned category with a bar per scored check. Filled bars pass and outlined bars fail, so results no longer depend on colour.
