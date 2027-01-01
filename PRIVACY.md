@@ -54,4 +54,4 @@ shasum -a 256 dist/cli.js
 
 Targets and their dependencies may log scan traffic. The default User-Agent identifies the tool. If you spoof another agent or provide credentials, you are responsible for the resulting access and logs.
 
-Questions and corrections are welcome at https://github.com/itaides/agent-readiness/issues.
+Questions and corrections are welcome at https://github.com/agent-readiness/agent-readiness/issues.

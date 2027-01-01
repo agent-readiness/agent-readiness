@@ -20,7 +20,7 @@ Requirements:
 - Lighthouse 13.3+ and Chrome 150+ only when working on `--browser`
 
 ```sh
-git clone git@github.com:itaides/agent-readiness.git
+git clone git@github.com:agent-readiness/agent-readiness.git
 cd agent-readiness
 bun install
 bun run typecheck
