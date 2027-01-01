@@ -1,5 +1,6 @@
 import { formatMarkdown } from '../report';
 import type { Category, CheckResult, Evidence, Report, Status } from '../types';
+import { LOGO } from './brand';
 import { reportCss, reportJs } from './minify' with { type: 'macro' };
 
 // Minified at build time and exported so pages that embed reports can reuse them. Kept behind one
@@ -8,17 +9,17 @@ const ASSETS = { css: reportCss(), js: reportJs() };
 export const REPORT_CSS: string = ASSETS.css;
 export const REPORT_JS: string = ASSETS.js;
 
-const REPO_URL = 'https://github.com/itaides/agent-readiness';
+const REPO_URL = 'https://github.com/agent-readiness/agent-readiness';
 const CHECKS_DOC_URL = `${REPO_URL}/blob/main/docs/checks.md`;
 
 const CATEGORY_ORDER: Category[] = ['discoverability', 'content', 'bot-access', 'capabilities', 'commerce'];
 
-const CATEGORY_META: Record<Category, { label: string; question: string }> = {
-  discoverability: { label: 'Discoverability', question: 'Can an agent find you?' },
-  content: { label: 'Content', question: 'Can an agent read you?' },
-  'bot-access': { label: 'Bot access', question: 'Are agents welcome, and can they prove who they are?' },
-  capabilities: { label: 'Capabilities', question: 'Can an agent use you, not just read you?' },
-  commerce: { label: 'Commerce', question: 'Can an agent buy from you?' },
+const CATEGORY_META: Record<Category, { label: string; verb: string; question: string }> = {
+  discoverability: { label: 'Discoverability', verb: 'find', question: 'Can an agent find you?' },
+  content: { label: 'Content', verb: 'read', question: 'Can an agent read you?' },
+  'bot-access': { label: 'Bot access', verb: 'access', question: 'Are agents welcome, and can they prove who they are?' },
+  capabilities: { label: 'Capabilities', verb: 'use', question: 'Can an agent use you, not just read you?' },
+  commerce: { label: 'Commerce', verb: 'buy', question: 'Can an agent buy from you?' },
 };
 
 const STATUS_ORDER: Record<Status, number> = { fail: 0, warn: 1, skip: 2, pass: 3 };
@@ -109,7 +110,6 @@ function badge(status: Status): string {
 
 const COPY_ICON = '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2"></rect><path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5"></path></svg>';
 const CHEVRON = '<svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 4l4 4-4 4"></path></svg>';
-const WRENCH = '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.5 2.5a3 3 0 0 0-3.9 3.9L2.5 10.5a1.4 1.4 0 0 0 2 2l4.1-4.1a3 3 0 0 0 3.9-3.9l-1.8 1.8-1.7-.3-.3-1.7z"></path></svg>';
 
 function copyButton(text: string, label = 'Copy', aria?: string): string {
   const ariaAttr = aria ? ` aria-label="${esc(aria)}"` : '';
@@ -207,7 +207,7 @@ export function highlightJson(value: unknown): string {
   return out + esc(json.slice(last));
 }
 
-function fixBlock(c: CheckResult, gain: number | undefined, compactHeading = false): string {
+function fixBlock(c: CheckResult, gain: number | undefined): string {
   const links: string[] = [];
   if (gain !== undefined) links.push(`<a href="#fix" data-open-fix="${esc(c.id)}">Fix with AI →</a>`);
   if (c.remediation?.promptPath) links.push(`<span class="mono">${esc(c.remediation.promptPath)}</span>`);
@@ -218,8 +218,7 @@ function fixBlock(c: CheckResult, gain: number | undefined, compactHeading = fal
     if (c.status !== 'fail') return '';
     return `<div class="fix none"><div class="fix-h">No automated fix</div><p>This check has no suggestion yet. The spec explains what passing looks like.</p>${linkRow}</div>`;
   }
-  const heading = compactHeading ? '<div class="fix-h">How to fix</div>' : `<div class="fix-h">${WRENCH}How to fix</div>`;
-  return `<div class="fix">${heading}<p>${esc(c.remediation.suggestion)}</p><div class="verify"><span class="verify-l">Verify</span>${cmd(c.remediation.verifyCommand, 'Copy verify command')}</div>${linkRow}</div>`;
+  return `<div class="fix"><div class="fix-h">How to fix</div><p>${esc(c.remediation.suggestion)}</p><div class="verify"><span class="verify-l">Verify</span>${cmd(c.remediation.verifyCommand, 'Copy verify command')}</div>${linkRow}</div>`;
 }
 
 function evidenceBody(c: CheckResult, origin: string): string {
@@ -232,12 +231,12 @@ function checkRow(c: CheckResult, opts: { origin: string; gain?: number; expande
   const compact = c.status === 'pass' || c.status === 'skip';
   const tags: string[] = [];
   if (opts.gain !== undefined) tags.push(`<span class="gain">+${opts.gain} pts</span>`);
-  if (c.status === 'warn' || (c.status === 'fail' && !isScored(c))) tags.push('<span class="tag">Bonus · not scored</span>');
+  if (c.status === 'warn' || (c.status === 'fail' && !isScored(c))) tags.push('<span class="tag">Not scored</span>');
   const msg = c.status === 'pass' ? '' : `<p class="msg">${esc(c.message)}</p>`;
 
   let detail = '';
   if (!compact) {
-    const fix = fixBlock(c, opts.gain, !opts.expanded);
+    const fix = fixBlock(c, opts.gain);
     const ev = evidenceBody(c, opts.origin);
     if (opts.expanded) {
       const evidence = ev
@@ -266,22 +265,12 @@ function segments(pass: number, fail: number, cls = 'seg'): string {
 
 interface CategoryView {
   cat: Category;
-  num: string;
   checks: CheckResult[];
   pass: number;
   fail: number;
   total: number;
   warns: number;
   skips: number;
-}
-
-function categoryFoot(v: CategoryView): string {
-  const bits: string[] = [];
-  if (v.warns) bits.push(plural(v.warns, 'warning'));
-  if (v.skips) bits.push(`${v.skips} skipped`);
-  if (bits.length) return bits.join(' · ');
-  if (v.total === 0) return 'Informational';
-  return v.fail === 0 ? 'All passing' : '';
 }
 
 function tally(v: CategoryView): string {
@@ -353,7 +342,7 @@ function fixDialog(report: Report, views: CategoryView[], gains: Map<string, num
     .map((v) => {
       const fails = v.checks.filter(isScoredFail);
       if (!fails.length) return '';
-      return `<section class="fcat"><h3>[${v.num}] ${esc(CATEGORY_META[v.cat].label)}<span>${fails.length} failing</span></h3>${fails.map((c) => item(c, gains.get(c.id) ?? 0, false)).join('')}</section>`;
+      return `<section class="fcat"><h3>${esc(CATEGORY_META[v.cat].question)}<span>${fails.length} failing</span></h3>${fails.map((c) => item(c, gains.get(c.id) ?? 0, false)).join('')}</section>`;
     })
     .join('');
   const bonusGroup = bonus.length
@@ -429,14 +418,13 @@ export function renderHtml(report: Report, agentView: string, opts: HtmlOptions 
   const grade = score?.grade ?? '';
   const scoreStatus: Status = score ? band(grade) : 'skip';
 
-  const views: CategoryView[] = CATEGORY_ORDER.filter((cat) => report.checks.some((c) => c.category === cat)).map((cat, i) => {
+  const views: CategoryView[] = CATEGORY_ORDER.filter((cat) => report.checks.some((c) => c.category === cat)).map((cat) => {
     const checks = report.checks
       .filter((c) => c.category === cat)
       .sort((a, b) => STATUS_ORDER[a.status] - STATUS_ORDER[b.status]);
     const s = report.summary[cat] ?? { pass: 0, fail: 0, total: 0 };
     return {
       cat,
-      num: String(i + 1).padStart(2, '0'),
       checks,
       pass: s.pass,
       fail: s.fail,
@@ -461,34 +449,37 @@ export function renderHtml(report: Report, agentView: string, opts: HtmlOptions 
 
   const failingCats = views.filter((v) => v.checks.some(isScoredFail)).map((v) => CATEGORY_META[v.cat].label.toLowerCase());
   const verdict = score
-    ? `<p class="verdict" data-status="${scoreStatus}"><b>${esc(grade)} · ${verdictLabel(grade)}</b><span>${
+    ? `<p class="verdict"><strong>Grade <b>${esc(grade)}</b>, ${verdictLabel(grade).toLowerCase()}.</strong> ${
         scoredFails.length
           ? `${plural(scoredFails.length, 'scored check')} failing in ${esc(failingCats.join(', '))}. Fixing ${scoredFails.length === 1 ? 'it' : 'them'} gets you to 100.`
           : 'Every scored check passes.'
-      }</span></p>`
-    : '<p class="verdict" data-status="skip"><b>No score</b><span>No scored checks ran, so this report is informational.</span></p>';
+      }</p>`
+    : '<p class="verdict"><strong>No score.</strong> No scored checks ran, so this report is informational.</p>';
 
-  const ring = score
-    ? `<div class="ring" data-status="${scoreStatus}"><progress value="${score.value}" max="100" aria-label="Agent readiness score ${score.value} of 100, grade ${esc(grade)}" style="--value: ${score.value}"></progress><div class="ring-c" aria-hidden="true"><div class="ring-num" data-n="${score.value}"><span>${score.value}</span></div><div class="ring-of">/ 100</div><div class="grade">Grade <b>${esc(grade)}</b></div></div></div>`
-    : '<div class="ring empty" data-status="skip"><progress max="100" aria-label="No scored checks ran"></progress><div class="ring-c" aria-hidden="true"><div class="ring-num">—</div><div class="ring-of">no score</div><div class="grade">Info only</div></div></div>';
+  const scoreBlock = score
+    ? `<div class="score"><div class="score-n" data-n="${score.value}" aria-hidden="true"><span>${score.value}</span></div><progress value="${score.value}" max="100" aria-label="Agent readiness score ${score.value} of 100, grade ${esc(grade)}"></progress></div>`
+    : '<div class="score empty"><div class="score-n" aria-hidden="true">n/a</div></div>';
 
   const stats = [
-    score ? `<span class="stat" data-status="pass"><b>${score.passed}/${score.total}</b> scored checks passing</span>` : '',
-    counts.warn ? `<span class="stat" data-status="warn"><b>${counts.warn}</b> ${counts.warn === 1 ? 'warning' : 'warnings'}, not scored</span>` : '',
-    counts.skip ? `<span class="stat" data-status="skip"><b>${counts.skip}</b> skipped</span>` : '',
-    report.crawl ? `<span class="stat" data-status="skip"><b>${report.crawl.pages.length}</b> pages crawled</span>` : '',
-  ].join('');
+    score ? `${score.passed} of ${score.total} scored checks pass` : '',
+    counts.warn ? `${plural(counts.warn, 'warning')}, not scored` : '',
+    counts.skip ? `${counts.skip} skipped` : '',
+    report.crawl ? `${plural(report.crawl.pages.length, 'page')} crawled` : '',
+  ]
+    .filter(Boolean)
+    .map((t) => `<li>${t}</li>`)
+    .join('');
 
   const fixCta = scoredFails.length
-    ? `<a class="btn primary" href="#fix" data-open-fix>Fix with AI · ${plural(scoredFails.length, 'failure')}</a>`
+    ? `<a class="btn primary" href="#fix" data-open-fix>Fix ${plural(scoredFails.length, 'failure')} with AI</a>`
     : '';
   const actions = fixCta || score ? `<div class="actions">${fixCta}${score ? '<a class="btn" href="#share">Share badge</a>' : ''}</div>` : '';
 
-  const cats = views
+  const meter = views
     .map(
-      (v) => `<a class="cat" href="#cat-${v.cat}"><span class="cat-name">${esc(CATEGORY_META[v.cat].label)}</span>${
-        v.total > 0 ? `<span class="cat-score">${v.pass}<span>/${v.total}</span></span>` : '<span class="cat-score info">Informational</span>'
-      }${segments(v.pass, v.fail)}<span class="cat-foot">${categoryFoot(v)}</span></a>`,
+      (v) => `<li><a class="m-row" href="#cat-${v.cat}"><span class="m-verb">${CATEGORY_META[v.cat].verb}</span><span class="m-bar">${
+        v.total > 0 ? segments(v.pass, v.fail) : '<span class="m-info">Informational</span>'
+      }</span><span class="m-n">${v.total > 0 ? `${v.pass}/${v.total}` : ''}</span><span class="vh">${esc(CATEGORY_META[v.cat].label)}, ${tally(v)}</span></a></li>`,
     )
     .join('');
 
@@ -508,20 +499,16 @@ export function renderHtml(report: Report, agentView: string, opts: HtmlOptions 
         .map((c) => checkRow(c, { origin, gain: gains.get(c.id), expanded: c.id === firstFailId }))
         .join('');
       const meta = CATEGORY_META[v.cat];
-      return `<section class="group" id="cat-${v.cat}"><div class="group-h"><h2><span class="gnum">[${v.num}]</span>${esc(meta.label)}</h2><span class="tally">${tally(v)}</span></div><p class="gq">${esc(meta.question)}</p><div class="list">${rows}</div></section>`;
+      return `<section class="group" id="cat-${v.cat}"><div class="group-h"><h2>${esc(meta.question)}</h2><span class="tally">${tally(v)}</span></div><div class="list">${rows}</div></section>`;
     })
     .join('\n');
 
-  const rail = `<aside class="rail" aria-label="On this report"><div><p class="rail-h">On this report</p><ol>${views
+  const rail = `<aside class="rail" aria-label="On this report"><ol>${views
     .map(
-      (v) => `<li><a href="#cat-${v.cat}"><span>${esc(CATEGORY_META[v.cat].label)}</span><span class="n">${v.total > 0 ? `${v.pass}/${v.total}` : 'info'}</span>${segments(v.pass, v.fail, 'mini')}</a></li>`,
+      (v) => `<li><a href="#cat-${v.cat}"><span>${esc(CATEGORY_META[v.cat].label)}</span><span class="n">${v.total > 0 ? `${v.pass}/${v.total}` : 'info'}</span></a></li>`,
     )
-    .join('')}${report.crawl ? `<li><a href="#crawl"><span>Crawl · ${report.crawl.pages.length} pages</span><span class="n">—</span></a></li>` : ''}</ol></div>${
-    score
-      ? `<div class="rail-score" data-status="${scoreStatus}"><b>${score.value} <span>· ${esc(grade)}</span></b><p>${
-          scoredFails.length ? `${plural(scoredFails.length, 'failure')} to fix.` : 'Every scored check passes.'
-        }</p>${scoredFails.length ? '<a class="btn primary" href="#fix" data-open-fix>Fix with AI</a>' : ''}</div>`
-      : ''
+    .join('')}${report.crawl ? `<li><a href="#crawl"><span>Crawled pages</span><span class="n">${report.crawl.pages.length}</span></a></li>` : ''}</ol>${
+    scoredFails.length ? '<a class="btn primary" href="#fix" data-open-fix>Fix with AI</a>' : ''
   }</aside>`;
 
   return `<!doctype html>
@@ -537,26 +524,30 @@ ${headMeta(report, score, title, opts)}
 <body>
 <div class="ar">
 <header class="topbar"><div class="wrap">
-<div class="brand"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true"><rect x="1" y="1" width="20" height="20" rx="6" stroke="currentColor" stroke-width="1.6"></rect><path class="tick" d="M7 11.5l2.6 2.6L15 8.6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg>agent-readiness</div>
-<nav class="toplinks" aria-label="Report links"><a href="#checks">Checks</a>${report.crawl ? '<a href="#crawl">Crawl</a>' : ''}<a href="${CHECKS_DOC_URL}" rel="noopener">Docs</a></nav>
+<div class="brand">${LOGO}</div>
+<nav class="toplinks" aria-label="Report links"><a href="#checks">Checks</a>${report.crawl ? '<a href="#crawl">Crawl</a>' : ''}<a href="${CHECKS_DOC_URL}" rel="noopener">Check reference</a></nav>
+<fieldset class="viewtoggle"><legend class="vh">View</legend><label><input type="radio" name="view" id="v-human">Human</label><label><input type="radio" name="view" id="v-agent">Agent</label></fieldset>
 </div></header>
 
-<main class="wrap">
+<main>
 <section class="hero" aria-label="Score">
-${ring}
-<div class="meta">
-<p class="eyebrow">Agent readiness report</p>
+<div class="lead">
 <h1 class="target">${targetHeading(report.target)}</h1>
+${scoreBlock}
 ${verdict}
-<div class="scanned"><span>Scanned ${esc(scannedAt)}</span><span class="mono">${toolLabel}</span></div>
-<div class="stats">${stats}</div>
 ${actions}
+</div>
+<div class="facts">
+<nav aria-label="Categories"><ol class="meter">${meter}</ol></nav>
+<div class="facts-b">
+<ul class="stats">${stats}</ul>
+<p class="scanned">Scanned ${esc(scannedAt)} with ${toolLabel}</p>
 ${cmd(rerun, 'Copy scan command')}
+</div>
 </div>
 </section>
 
-<nav class="cats" aria-label="Categories">${cats}</nav>
-
+<div class="wrap">
 <div class="report-body">
 <div class="checks">
 <fieldset class="filters" id="checks"><legend class="vh">Filter checks by status</legend>${filters}</fieldset>
@@ -567,8 +558,7 @@ ${shareSection(score)}
 </div>
 ${rail}
 </div>
-
-<fieldset class="viewtoggle"><legend class="vh">View</legend><label><input type="radio" name="view" id="v-human">human</label><label><input type="radio" name="view" id="v-agent">agent</label></fieldset>
+</div>
 </main>
 
 <footer class="foot"><div class="wrap">

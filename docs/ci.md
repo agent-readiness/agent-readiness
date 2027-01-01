@@ -33,7 +33,7 @@ Both gates can run together. `--baseline` requires the baseline to have been sca
 | `0` | `0` | Scan finished; no gate failed |
 | `1` | `1` | `--baseline` found a pass → fail (or new fail) regression. The script also returns `1` when the score is below `MIN_SCORE` |
 | `2` | `2` | Usage error: missing or bad URL, `MIN_SCORE` that isn't a whole number, unreadable or mismatched baseline, or a network failure. A misconfigured job never looks like a readiness regression |
-| `3` | `2` | Internal error in the tool. Please [report it](https://github.com/itaides/agent-readiness/issues) |
+| `3` | `2` | Internal error in the tool. Please [report it](https://github.com/agent-readiness/agent-readiness/issues) |
 
 ## The gate script
 

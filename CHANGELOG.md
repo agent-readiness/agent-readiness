@@ -4,6 +4,12 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Changed
+
+- **New look for the HTML report.** The score and the failures to fix come first, and one meter shows every scanned category with a bar per scored check. Filled bars pass and outlined bars fail, so results no longer depend on colour.
+- **New logo** in the report and the README.
+- **The repository moved to [`agent-readiness/agent-readiness`](https://github.com/agent-readiness/agent-readiness).** Old links redirect. The default user agent now carries the new address, so update any allowlist that matches the full string.
+
 ## [0.4.0] - 2026-10-23
 
 ### Added

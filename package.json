@@ -4,12 +4,12 @@
   "description": "CLI that checks whether a website is ready for AI agents — locally, in CI, or in production.",
   "license": "MIT",
   "type": "module",
-  "homepage": "https://github.com/itaides/agent-readiness",
+  "homepage": "https://github.com/agent-readiness/agent-readiness",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/itaides/agent-readiness.git"
+    "url": "git+https://github.com/agent-readiness/agent-readiness.git"
   },
-  "bugs": "https://github.com/itaides/agent-readiness/issues",
+  "bugs": "https://github.com/agent-readiness/agent-readiness/issues",
   "keywords": [
     "ai-agents",
     "agent-readiness",

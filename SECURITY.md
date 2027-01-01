@@ -4,7 +4,7 @@
 
 If you find a security issue in the tool itself — for example, a way to crash the CLI with crafted server responses, an SSRF surface exposed by an unintended code path, or a false-positive that lets a non-agent-ready site report as agent-ready — please report it privately first.
 
-**Preferred channel**: GitHub Security Advisories on this repo (https://github.com/itaides/agent-readiness/security/advisories/new).
+**Preferred channel**: GitHub Security Advisories on this repo (https://github.com/agent-readiness/agent-readiness/security/advisories/new).
 
 **Fallback**: open a public issue with the prefix `[security]` if private disclosure is not feasible.
 

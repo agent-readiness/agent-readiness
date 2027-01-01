@@ -72,15 +72,14 @@ describe('html report', () => {
     expect(resolveScore(sample)).toEqual({ value: 74, grade: 'C', passed: 14, total: 19 });
     expect(html).toContain('<progress value="74" max="100"');
     expect(html).toContain('data-n="74"');
-    expect(html).toContain('Grade <b>C</b>');
-    expect(html).toContain('C · Partly agent-ready');
+    expect(html).toContain('Grade <b>C</b>, partly agent-ready.');
     expect(html).toContain('5 scored checks failing');
   });
 
   it('prefers report.score when the scanner provides one', () => {
     const withScore = formatHtml({ ...sample, score: { value: 91, grade: 'A', passed: 10, total: 11 } });
     expect(withScore).toContain('<progress value="91"');
-    expect(withScore).toContain('A · Agent-ready');
+    expect(withScore).toContain('Grade <b>A</b>, agent-ready.');
   });
 
   it('distributes point gains so they add up to exactly 100 minus the score', () => {
@@ -130,7 +129,7 @@ describe('html report', () => {
 
   it('shows an informational state when no scored checks ran', () => {
     const info = formatHtml(report([check('dns-aid', 'discoverability', 'warn', { scored: false })]));
-    expect(info).toContain('class="ring empty"');
+    expect(info).toContain('class="score empty"');
     expect(info).toContain('No scored checks ran');
     expect(info).toContain('Informational');
     expect(info).not.toContain('<dialog');

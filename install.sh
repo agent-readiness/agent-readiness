@@ -2,7 +2,7 @@
 set -e
 
 # agent-readiness one-line installer
-# Usage:  curl -fsSL https://raw.githubusercontent.com/itaides/agent-readiness/main/install.sh | sh
+# Usage:  curl -fsSL https://raw.githubusercontent.com/agent-readiness/agent-readiness/main/install.sh | sh
 
 if command -v npm >/dev/null 2>&1; then
   npm install -g agent-readiness-cli
@@ -16,4 +16,4 @@ fi
 echo ""
 echo "agent-readiness installed."
 echo "Try:  agent-readiness https://example.com"
-echo "Docs: https://github.com/itaides/agent-readiness"
+echo "Docs: https://github.com/agent-readiness/agent-readiness"

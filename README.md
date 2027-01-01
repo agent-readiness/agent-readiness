@@ -1,7 +1,12 @@
-<h1 align="center">agent-readiness</h1>
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/logo-dark.svg">
+    <img src="assets/logo-light.svg" alt="agent-readiness" width="420">
+  </picture>
+</h1>
 
 <p align="center">
-  <a href="https://github.com/itaides/agent-readiness/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT License"></a>
+  <a href="https://github.com/agent-readiness/agent-readiness/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT License"></a>
   <a href="https://www.npmjs.com/package/agent-readiness-cli"><img src="https://img.shields.io/npm/v/agent-readiness-cli.svg" alt="npm version"></a>
   <img src="https://img.shields.io/badge/node-20%2B-black?logo=node.js" alt="Node 20+">
   <img src="https://img.shields.io/badge/checks-141-blue" alt="141 checks">
@@ -60,7 +65,7 @@ agent-readiness https://example.com
 From source (needs Bun 1.1+):
 
 ```sh
-git clone https://github.com/itaides/agent-readiness.git
+git clone https://github.com/agent-readiness/agent-readiness.git
 cd agent-readiness
 bun install
 bun run build
@@ -270,7 +275,7 @@ Reporting a vulnerability: see [`SECURITY.md`](SECURITY.md). Findings about *tar
 ## Develop
 
 ```sh
-git clone git@github.com:itaides/agent-readiness.git
+git clone git@github.com:agent-readiness/agent-readiness.git
 cd agent-readiness
 bun install
 bun test

@@ -270,7 +270,7 @@ async function main(): Promise<number> {
 
   const http = createHttpClient({
     timeoutMs: args.timeoutMs,
-    userAgent: args.userAgent ?? `agent-readiness/${VERSION} (+https://github.com/itaides/agent-readiness)`,
+    userAgent: args.userAgent ?? `agent-readiness/${VERSION} (+https://github.com/agent-readiness/agent-readiness)`,
     defaultHeaders: args.headers,
     credentialOrigin: target.origin.origin,
     insecure: args.insecure || target.isLocal,
