@@ -12,7 +12,7 @@ The default scan contacts the supplied origin and standard paths below it:
 - `/.well-known/api-catalog`;
 - `/.well-known/oauth-authorization-server`;
 - `/.well-known/oauth-protected-resource`;
-- `/.well-known/mcp/server-card.json`;
+- `/.well-known/mcp/server-card.json`, `/mcp/server-card` and `/.well-known/ai-catalog.json`;
 - `/.well-known/http-message-signatures-directory`;
 - `/.well-known/webmcp`;
 - the input URL or explicit `--content-url` for Markdown negotiation and response-header checks.

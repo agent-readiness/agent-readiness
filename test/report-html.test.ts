@@ -177,6 +177,14 @@ describe('html report head metadata', () => {
     expect(ld(html).url).toBe('https://reports.example.com/shop/');
   });
 
+  it('links the logo and adds an image only for a site that publishes the report', () => {
+    expect(formatHtml(sample)).toContain('<div class="brand">');
+    expect(formatHtml(sample)).not.toContain('og:image');
+    const html = formatHtml(sample, { homeUrl: '/', imageUrl: 'https://reports.example.com/social.png' });
+    expect(html).toContain('<a class="brand" href="/" aria-label="agent-readiness home">');
+    expect(html).toContain('<meta property="og:image" content="https://reports.example.com/social.png">');
+  });
+
   it('keeps a hostile target inside the JSON-LD script and attributes', () => {
     const html = formatHtml({ ...sample, target: 'https://x.test/</script><script>alert(1)</script>"' });
     expect(html).not.toContain('</script><script>alert(1)');

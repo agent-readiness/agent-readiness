@@ -377,6 +377,10 @@ function shareSection(score: Score | undefined): string {
 export interface HtmlOptions {
   /** Where the report will be published. Adds a canonical link and og:url; the CLI can't know it. */
   canonicalUrl?: string;
+  /** The site that publishes the report. Makes the logo a link to it. */
+  homeUrl?: string;
+  /** An absolute URL for og:image. */
+  imageUrl?: string;
 }
 
 /** Head metadata so a published report is itself readable by agents: description, Open Graph, JSON-LD. */
@@ -401,6 +405,7 @@ function headMeta(report: Report, score: Score | undefined, title: string, opts:
     `<meta property="og:title" content="${esc(title)}">`,
     `<meta property="og:description" content="${esc(description)}">`,
     ...(opts.canonicalUrl ? [`<meta property="og:url" content="${esc(opts.canonicalUrl)}">`, `<link rel="canonical" href="${esc(opts.canonicalUrl)}">`] : []),
+    ...(opts.imageUrl ? [`<meta property="og:image" content="${esc(opts.imageUrl)}">`, `<meta name="twitter:card" content="summary_large_image">`] : []),
     // Escape < so report text can't close the script element.
     `<script type="application/ld+json">${JSON.stringify(jsonLd).replace(/</g, '\\u003c')}</script>`,
   ].join('\n');
@@ -524,7 +529,7 @@ ${headMeta(report, score, title, opts)}
 <body>
 <div class="ar">
 <header class="topbar"><div class="wrap">
-<div class="brand">${LOGO}</div>
+${opts.homeUrl ? `<a class="brand" href="${esc(opts.homeUrl)}" aria-label="agent-readiness home">${LOGO}</a>` : `<div class="brand">${LOGO}</div>`}
 <nav class="toplinks" aria-label="Report links"><a href="#checks">Checks</a>${report.crawl ? '<a href="#crawl">Crawl</a>' : ''}<a href="${CHECKS_DOC_URL}" rel="noopener">Check reference</a></nav>
 <fieldset class="viewtoggle"><legend class="vh">View</legend><label><input type="radio" name="view" id="v-human">Human</label><label><input type="radio" name="view" id="v-agent">Agent</label></fieldset>
 </div></header>
