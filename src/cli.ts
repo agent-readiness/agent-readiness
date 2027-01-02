@@ -294,8 +294,7 @@ async function main(): Promise<number> {
       if (!report.crawl) console.error('warning: --crawl found no same-origin sitemap URLs to sample');
     }
     const out = await render(report, args.format);
-    process.stdout.write(out);
-    if (!out.endsWith('\n')) process.stdout.write('\n');
+    await print(out.endsWith('\n') ? out : `${out}\n`);
     if (baselineReport) {
       let diff;
       try { diff = compareBaseline(baselineReport, report); }
@@ -315,6 +314,15 @@ async function main(): Promise<number> {
     console.error(`Network error: ${err instanceof Error ? err.message : String(err)}`);
     return 2;
   }
+}
+
+/** Resolves once stdout has taken everything: process.exit() drops whatever a slow pipe hasn't read yet. */
+function print(text: string): Promise<void> {
+  return new Promise((resolve) => {
+    // A reader that stops early (`| head`) is not an error.
+    process.stdout.on('error', () => resolve());
+    process.stdout.write(text, () => resolve());
+  });
 }
 
 main()
