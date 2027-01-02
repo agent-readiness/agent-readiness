@@ -39,8 +39,8 @@ function finalProblems(card: Record<string, unknown>): string[] {
   return problems;
 }
 
-const isFinal = (data: unknown): data is Record<string, unknown> =>
-  isRecord(data) && ('remotes' in data || (typeof data.$schema === 'string' && data.$schema.includes('server-card.schema.json')));
+const isFinal = (data: Record<string, unknown>): boolean =>
+  'remotes' in data || (typeof data.$schema === 'string' && data.$schema.includes('server-card.schema.json'));
 
 const mcpServerCard: Check = {
   ...META,
@@ -52,7 +52,7 @@ const mcpServerCard: Check = {
     let invalid: { message: string; evidence: Evidence } | undefined;
     for (const path of paths) {
       const r = await fetchJsonWellKnown(target.origin, path, http);
-      if (!r.ok || !isFinal(r.data)) continue;
+      if (!r.ok || !isRecord(r.data) || !isFinal(r.data)) continue;
       const problems = finalProblems(r.data);
       if (problems.length === 0) return makeResult(META, 'pass', `${r.data.name} v${r.data.version} at ${path}`, r.evidence);
       invalid ??= { message: `Server Card at ${path} needs ${problems.join(', ')}`, evidence: r.evidence };
