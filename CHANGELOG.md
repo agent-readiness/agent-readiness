@@ -4,6 +4,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added
+
+- **Library:** `formatHtml` takes `homeUrl`, which makes the logo a link, and `imageUrl` for `og:image`.
+
 ### Changed
 
 - **`mcp-server-card`** checks the final Server Card format (SEP-2127), found through the AI Catalog or at `/mcp/server-card`. Cards in the earlier draft formats still pass.
