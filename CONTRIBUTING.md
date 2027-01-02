@@ -126,7 +126,7 @@ Maintainers publish to npm as `agent-readiness-cli`:
 2. Run the validation suite above, then `npm pack --dry-run` to check the published files.
 3. Merge to `main`, then run the **Release** workflow from the Actions tab. It tests, publishes to npm, and creates the tag and the GitHub release from the CHANGELOG section.
 
-The workflow uses npm [trusted publishing](https://docs.npmjs.com/trusted-publishers), so no npm token is stored. npm trusts the file name `release.yml` in this repository; renaming it needs a new trusted publisher on npmjs.com.
+The workflow uses npm [trusted publishing](https://docs.npmjs.com/trusted-publishers), so no npm token is stored. npm trusts the file name `release.yml` in this repository; renaming it needs a new trusted publisher on npmjs.com. Publishing runs in the `npm` environment, which accepts only `main` and waits for a maintainer to approve.
 
 ## Pull request checklist
 
