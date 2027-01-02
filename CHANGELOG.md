@@ -20,6 +20,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Fixed
 
+- **Piped reports are complete.** `agent-readiness <url> --format json | jq` cut reports off at 64 KB when the reader was slower than the scan.
 - **`webmcp`** recognises `document.modelContext`, where Chrome moved the API. Sites that use only the current name no longer get a warning.
 
 ## [0.4.0] - 2026-10-23
