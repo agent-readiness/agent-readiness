@@ -124,7 +124,7 @@ const GUIDANCE: Record<string, Guidance> = {
     prompt: true,
   },
   'mcp-server-card': {
-    suggestion: 'If the site exposes MCP, publish /.well-known/mcp/server-card.json with transport details and a non-empty serverInfo.name.',
+    suggestion: 'If the site exposes MCP, publish a Server Card (SEP-2127) at <mcp-url>/server-card with name, version, description and remotes, and list it in /.well-known/ai-catalog.json.',
     prompt: true,
   },
   webmcp: {

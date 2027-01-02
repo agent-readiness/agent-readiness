@@ -4,15 +4,17 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
-### Fixed
-
-- **`webmcp`** recognises `document.modelContext`, where Chrome moved the API. Sites that use only the current name no longer get a warning.
-
 ### Changed
 
+- **`mcp-server-card`** checks the final Server Card format (SEP-2127), found through the AI Catalog or at `/mcp/server-card`. Cards in the earlier draft formats still pass.
+- **The website is [a12s.dev](https://a12s.dev)**, and the npm page links to it.
 - **New look for the HTML report.** The score and the failures to fix come first, and one meter shows every scanned category with a bar per scored check. Filled bars pass and outlined bars fail, so results no longer depend on colour.
 - **New logo** in the report and the README.
 - **The repository moved to [`agent-readiness/agent-readiness`](https://github.com/agent-readiness/agent-readiness).** Old links redirect. The default user agent now carries the new address, so update any allowlist that matches the full string.
+
+### Fixed
+
+- **`webmcp`** recognises `document.modelContext`, where Chrome moved the API. Sites that use only the current name no longer get a warning.
 
 ## [0.4.0] - 2026-10-23
 
