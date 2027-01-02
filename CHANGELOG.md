@@ -4,6 +4,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Fixed
+
+- **`webmcp`** recognises `document.modelContext`, where Chrome moved the API. Sites that use only the current name no longer get a warning.
+
 ### Changed
 
 - **New look for the HTML report.** The score and the failures to fix come first, and one meter shows every scanned category with a bar per scored check. Filled bars pass and outlined bars fail, so results no longer depend on colour.

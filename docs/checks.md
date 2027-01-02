@@ -303,7 +303,7 @@ Reports the `robots.txt` stance for user-directed agents (ChatGPT-User, Claude-U
 
 ### `webmcp` — informational, default
 
-Passes on a JSON object at `/.well-known/webmcp` or inline `navigator.modelContext` usage. Absence is only a warning because fetch-only inspection cannot see registrations in external JavaScript. Use `--browser` for runtime evidence.
+Passes on a JSON object at `/.well-known/webmcp` or inline `document.modelContext` (or the older `navigator.modelContext`) usage. Absence is only a warning because fetch-only inspection cannot see registrations in external JavaScript. Use `--browser` for runtime evidence.
 
 ### `agents-txt` — informational, default
 
