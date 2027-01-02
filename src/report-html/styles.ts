@@ -79,7 +79,7 @@ export const REPORT_CSS = String.raw`
     & :focus-visible { outline-color: currentColor; }
   }
   .brand {
-    display: flex; align-items: center; gap: 10px; margin-inline-end: auto; min-inline-size: 0;
+    display: flex; align-items: center; gap: 10px; margin-inline-end: auto; min-inline-size: 0; min-block-size: 44px; color: inherit;
     @container report (inline-size < 480px) { gap: 8px; & .mark { inline-size: 28px; } & .name { inline-size: 140px; } }
   }
   .toplinks {

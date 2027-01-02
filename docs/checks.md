@@ -299,7 +299,7 @@ Reports the `robots.txt` stance for user-directed agents (ChatGPT-User, Claude-U
 
 ### `mcp-server-card` — scored, default
 
-`GET /.well-known/mcp/server-card.json`. Requires `transport` and `serverInfo.name`; accepts both the older card with `protocolVersion` and the SEP-1649-style card without it. Source: [MCP Server Card schema](https://static.modelcontextprotocol.io/schemas/mcp-server-card/v1.json).
+Looks for a card in the final format at the addresses listed in `/.well-known/ai-catalog.json` (same origin only), then at `/mcp/server-card`. Requires `name` as `namespace/server`, `version`, a `description` of up to 100 characters, and `remotes` with a `type` and `url`. Also accepts the earlier drafts at `/.well-known/mcp/server-card.json`, which need `transport` and `serverInfo.name`. Source: [SEP-2127](https://modelcontextprotocol.io/seps/2127-mcp-server-cards).
 
 ### `webmcp` — informational, default
 

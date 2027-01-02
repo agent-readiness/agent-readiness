@@ -21,6 +21,8 @@
 
 <p align="center"><em>Public agent-readiness signals, plus local, CI, browser, and commerce probes — before you ship.</em></p>
 
+<p align="center"><a href="https://a12s.dev">Website</a> · <a href="https://a12s.dev/get-started/">Get started</a> · <a href="https://a12s.dev/docs/mcp/">MCP server</a> · <a href="https://a12s.dev/docs/api/">API</a></p>
+
 The public agent-readiness tools only see what's on the open internet. That rules out `http://localhost:3000`, your staging deploy behind a VPN, your CI preview, and every PR before it merges — exactly when fixing things is cheap. `agent-readiness` is a small CLI you point at any URL you can reach.
 
 ```
