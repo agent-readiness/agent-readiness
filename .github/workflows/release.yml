@@ -1,0 +1,89 @@
+name: Release
+
+# Publishes the version in package.json to npm, then tags it. Run it by hand from main.
+# npm trusts this file by name (trusted publishing), so there is no npm token to store.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency: release
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: latest
+
+      - name: Read the version and check it is new
+        id: version
+        run: |
+          version=$(jq -r .version package.json)
+          if npm view "agent-readiness-cli@$version" version 2>/dev/null | grep -q .; then
+            echo "$version is already on npm" >&2
+            exit 1
+          fi
+          grep -qF "## [$version]" CHANGELOG.md || { echo "CHANGELOG.md has no entry for $version" >&2; exit 1; }
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - run: bun install --frozen-lockfile
+      - run: bun run typecheck
+      - run: bun run audit:specs
+      - run: bun run build
+      - run: bun test
+
+      - name: Pack
+        run: |
+          mkdir out
+          npm pack --ignore-scripts --pack-destination out
+          awk -v h="## [${{ steps.version.outputs.version }}]" 'index($0, h) == 1 { on = 1; next } /^## / { on = 0 } on' CHANGELOG.md > out/notes.md
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: package
+          path: out
+          if-no-files-found: error
+
+  # Only this job can publish, and it runs no code from the repository or its dependencies.
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    # The npm environment allows only main and waits for a maintainer. npm checks its name too, so a copy of this
+    # file on another branch can't publish.
+    environment: npm
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: package
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+
+      - run: npm publish ./agent-readiness-cli-${{ needs.build.outputs.version }}.tgz --access public
+
+  tag:
+    needs: [build, publish]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: package
+
+      - name: Create the tag and the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "v${{ needs.build.outputs.version }}" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "v${{ needs.build.outputs.version }}" --notes-file notes.md

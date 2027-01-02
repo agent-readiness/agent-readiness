@@ -124,8 +124,9 @@ Maintainers publish to npm as `agent-readiness-cli`:
 
 1. Set `version` in `package.json` and move the `[Unreleased]` CHANGELOG entries under a dated heading for it. `--version`, the User-Agent and report metadata read the version from `package.json`.
 2. Run the validation suite above, then `npm pack --dry-run` to check the published files.
-3. `npm publish` (`prepublishOnly` builds `dist/`; `publishConfig.access` is `public`).
-4. Tag and release: `git tag v<version> && git push origin v<version>`, then `gh release create v<version> --notes-from-tag` or paste the CHANGELOG section.
+3. Merge to `main`, then run the **Release** workflow from the Actions tab. It tests, publishes to npm, and creates the tag and the GitHub release from the CHANGELOG section.
+
+The workflow uses npm [trusted publishing](https://docs.npmjs.com/trusted-publishers), so no npm token is stored. npm trusts the file name `release.yml` in this repository; renaming it needs a new trusted publisher on npmjs.com. Publishing runs in the `npm` environment, which accepts only `main` and waits for a maintainer to approve.
 
 ## Pull request checklist
 
