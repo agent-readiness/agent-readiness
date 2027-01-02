@@ -128,7 +128,7 @@ const GUIDANCE: Record<string, Guidance> = {
     prompt: true,
   },
   webmcp: {
-    suggestion: 'Register intentional browser tools with navigator.modelContext or publish a WebMCP manifest, then rerun with --browser for runtime evidence.',
+    suggestion: 'Register intentional browser tools with document.modelContext.registerTool() or publish a WebMCP manifest, then rerun with --browser for runtime evidence.',
     prompt: true,
     verify: (target) => `agent-readiness ${target} --only webmcp --browser`,
   },

@@ -9,7 +9,7 @@ const META = {
 };
 
 const HEURISTIC_NOTE =
-  'WebMCP is a runtime browser API — full detection requires executing JS and observing navigator.modelContext.registerTool(). This check is fetch-only: it looks for a /.well-known/webmcp manifest first, then scans the root HTML for the API name. A site loading WebMCP via a separate JS bundle will not be detected here.';
+  'WebMCP is a runtime browser API — full detection requires executing JS and observing document.modelContext.registerTool() (navigator.modelContext in older Chrome versions). This check is fetch-only: it looks for a /.well-known/webmcp manifest first, then scans the root HTML for the API name. A site loading WebMCP via a separate JS bundle will not be detected here.';
 
 const webmcp: Check = {
   ...META,
@@ -48,8 +48,8 @@ const webmcp: Check = {
       return makeResult(META, 'warn', `Root URL returned HTTP ${res.status} (runtime detection requires --browser)`, evidence);
     }
 
-    if (/navigator\.modelContext/.test(bodyText)) {
-      return makeResult(META, 'pass', 'navigator.modelContext usage detected in root HTML (heuristic)', evidence);
+    if (/\b(?:document|navigator)\.modelContext\b/.test(bodyText)) {
+      return makeResult(META, 'pass', 'modelContext usage detected in root HTML (heuristic)', evidence);
     }
 
     return makeResult(META, 'warn', 'Fetch-only scan found no WebMCP signal; use --browser for runtime detection', evidence);
