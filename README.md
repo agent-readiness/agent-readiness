@@ -14,7 +14,7 @@
 </p>
 
 <p align="center">
-  <img src="assets/launch.svg" alt="agent-readiness CLI — scanning robots.txt, sitemap, MCP card, OAuth metadata and more from localhost" width="780">
+  <img src="assets/launch.svg" alt="agent-readiness scans a site on localhost: it scores 76 and sitemap.xml fails with a fix. After the file is added, a second scan scores 81." width="780">
 </p>
 
 <h2 align="center">Check whether your site is ready for AI agents. From localhost.</h2>
